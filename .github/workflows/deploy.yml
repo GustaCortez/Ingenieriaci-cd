@@ -19,8 +19,14 @@ jobs:
         node-version: '18'
         cache: 'npm'
 
-    - name: Instalar dependencias
+    - name: Instalar dependencias del Backend
       run: npm install
+
+    - name: Instalar dependencias del Frontend
+      run: npm run client-install
+
+    - name: Construir aplicación React
+      run: npm run build
 
     - name: Ejecutar pruebas (si existen)
       run: npm test --if-present
@@ -28,9 +34,16 @@ jobs:
 
     - name: Crear archivo de despliegue
       run: |
-        echo "Despliegue iniciado en $(date)" > deployment.log
-        echo "Rama: ${{ github.ref }}" >> deployment.log
-        echo "Commit: ${{ github.sha }}" >> deployment.log
+        mkdir -p deployment-logs
+        echo "✅ Despliegue iniciado en $(date)" > deployment-logs/deployment.log
+        echo "Rama: ${{ github.ref }}" >> deployment-logs/deployment.log
+        echo "Commit: ${{ github.sha }}" >> deployment-logs/deployment.log
+        echo "Actor: ${{ github.actor }}" >> deployment-logs/deployment.log
+        echo "Mensaje: ${{ github.event.head_commit.message }}" >> deployment-logs/deployment.log
+        echo "" >> deployment-logs/deployment.log
+        echo "Aplicación: Estudiante App (React + Node.js)" >> deployment-logs/deployment.log
+        echo "Estudiante: Gusta Cortez" >> deployment-logs/deployment.log
+        cat deployment-logs/deployment.log
 
     - name: Desplegar en Azure App Service
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -46,3 +59,4 @@ jobs:
         echo "✅ Despliegue completado exitosamente"
         echo "URL: https://partialsoftware-axb9f3hshefxg5da.eastus-01.azurewebsites.net"
         echo "Timestamp: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+        echo "Status: Aplicación actualizada correctamente"
