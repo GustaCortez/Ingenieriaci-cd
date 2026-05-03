@@ -1,15 +1,4 @@
 node_modules/
-npm-debug.log
-.DS_Store
+build/
 .env
-.vscode/
-dist/
-.idea/
-*.swp
-*.swo
-*~
-.project
-.classpath
-.c9/
-*.launch
-.settings/
+.DS_Store

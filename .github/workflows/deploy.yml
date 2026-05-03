@@ -1,62 +1,33 @@
-name: CI/CD - Despliegue en Azure
+name: Deploy to Azure App Service
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+      - name: Checkout del codigo
+        uses: actions/checkout@v3
 
-    - name: Configurar Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '18'
-        cache: 'npm'
+      - name: Configurar Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'npm'
 
-    - name: Instalar dependencias del Backend
-      run: npm install
+      - name: Instalar dependencias
+        run: npm install
 
-    - name: Instalar dependencias del Frontend
-      run: npm run client-install
+      - name: Compilar React
+        run: npm run build
 
-    - name: Construir aplicación React
-      run: npm run build
-
-    - name: Ejecutar pruebas (si existen)
-      run: npm test --if-present
-      continue-on-error: true
-
-    - name: Crear archivo de despliegue
-      run: |
-        mkdir -p deployment-logs
-        echo "✅ Despliegue iniciado en $(date)" > deployment-logs/deployment.log
-        echo "Rama: ${{ github.ref }}" >> deployment-logs/deployment.log
-        echo "Commit: ${{ github.sha }}" >> deployment-logs/deployment.log
-        echo "Actor: ${{ github.actor }}" >> deployment-logs/deployment.log
-        echo "Mensaje: ${{ github.event.head_commit.message }}" >> deployment-logs/deployment.log
-        echo "" >> deployment-logs/deployment.log
-        echo "Aplicación: Estudiante App (React + Node.js)" >> deployment-logs/deployment.log
-        echo "Estudiante: Gusta Cortez" >> deployment-logs/deployment.log
-        cat deployment-logs/deployment.log
-
-    - name: Desplegar en Azure App Service
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: azure/webapps-deploy@v2
-      with:
-        app-name: 'partialsoftware'
-        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-        package: .
-
-    - name: Verificar despliegue
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      run: |
-        echo "✅ Despliegue completado exitosamente"
-        echo "URL: https://partialsoftware-axb9f3hshefxg5da.eastus-01.azurewebsites.net"
-        echo "Timestamp: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-        echo "Status: Aplicación actualizada correctamente"
+      - name: Desplegar en Azure App Service
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ secrets.AZURE_APP_NAME }}
+          publish-profile: ${{ secrets.AZURE_PUBLISH_PROFILE }}
+          package: .
